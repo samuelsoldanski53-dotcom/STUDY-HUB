@@ -1,2 +1,4 @@
 attached_assets/FOO_CONTENT_1781112386305.zip filter=lfs diff=lfs merge=lfs -text
 study_materials/FOO[[:space:]]CONTENT/TextBooks/ATPL[[:space:]]Book[[:space:]]1[[:space:]]Air[[:space:]]Law[[:space:]]([[:space:]]PDFDrive.com[[:space:]]).pdf filter=lfs diff=lfs merge=lfs -text
+attached_assets/FOO_CONTENT_1781113746475.zip filter=lfs diff=lfs merge=lfs -text
+study_materials_v2/FOO[[:space:]]CONTENT/TextBooks/ATPL[[:space:]]Book[[:space:]]1[[:space:]]Air[[:space:]]Law[[:space:]]([[:space:]]PDFDrive.com[[:space:]]).pdf filter=lfs diff=lfs merge=lfs -text

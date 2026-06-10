@@ -7,7 +7,9 @@ import NotFound from "@/pages/not-found";
 import { AppLayout } from "./components/layout";
 import { Dashboard } from "./pages/dashboard";
 import { StudySelector } from "./pages/study-selector";
-import { ChatSession } from "./pages/chat";
+import { Quiz } from "./pages/quiz";
+import { Flashcard } from "./pages/flashcard";
+import { Notes } from "./pages/notes";
 import { Progress } from "./pages/progress";
 
 const queryClient = new QueryClient();
@@ -18,7 +20,9 @@ function Router() {
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/study/:subjectId" component={StudySelector} />
-        <Route path="/chat/:conversationId" component={ChatSession} />
+        <Route path="/quiz/:subjectId" component={Quiz} />
+        <Route path="/flashcard/:subjectId" component={Flashcard} />
+        <Route path="/notes/:subjectId" component={Notes} />
         <Route path="/progress" component={Progress} />
         <Route component={NotFound} />
       </Switch>

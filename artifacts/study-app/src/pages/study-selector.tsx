@@ -1,93 +1,47 @@
-import { useState } from "react";
 import { useParams, useLocation } from "wouter";
-import { useListSubjects, useCreateStudySession, useCreateOpenaiConversation } from "@workspace/api-client-react";
-import { ArrowLeft, BookOpen, Layers, Edit3, Calculator, PlaneTakeoff, Loader2 } from "lucide-react";
+import { useListSubjects } from "@workspace/api-client-react";
+import { ArrowLeft, Edit3, Layers, BookOpen, PlaneTakeoff } from "lucide-react";
 import { Link } from "wouter";
+import { getQuestionsForSubject } from "@/data/questions";
 
 const MODES = [
   {
     id: "Quiz",
-    name: "Interactive Quiz",
+    path: "quiz",
     icon: Edit3,
-    description: "Multiple choice and short answer questions. Test your knowledge under pressure.",
-    promptTemplate: "Start a quiz on [SUBJECT]. Ask me 10 MCQ questions one at a time. Wait for my answer before moving to the next."
+    name: "Interactive Quiz",
+    description: "Answer MCQ questions one at a time. Instant feedback — correct answer revealed after each pick.",
   },
   {
     id: "Flashcard",
-    name: "Flashcard Drill",
+    path: "flashcard",
     icon: Layers,
-    description: "Rapid-fire Q&A. Flip the card mentally before revealing the answer.",
-    promptTemplate: "Generate 10 flashcards for [SUBJECT]. Use 'Test Me' mode — show the question, wait for my answer, then reveal and explain."
+    name: "Flashcard Drill",
+    description: "Flip cards to reveal the answer. Self-mark to track what you know and what needs more work.",
   },
   {
     id: "Notes",
-    name: "Revision Notes",
+    path: "notes",
     icon: BookOpen,
-    description: "Concise, exam-focused summaries of key concepts, definitions, and facts.",
-    promptTemplate: "Give me concise exam-focused revision notes for [SUBJECT]. Cover key definitions, formulas, and important facts. Use bullet points."
+    name: "Revision Notes",
+    description: "Concise exam-focused summaries. Key facts, definitions, and rules — no noise.",
   },
-  {
-    id: "Solver",
-    name: "Problem Solver",
-    icon: Calculator,
-    description: "Step-by-step walkthroughs for complex math, physics, or navigation problems.",
-    promptTemplate: "I need help solving problems in [SUBJECT]. I'll paste a question and you walk me through it step-by-step. Let me know you're ready."
-  }
 ];
 
 export function StudySelector() {
   const { subjectId } = useParams();
   const [, setLocation] = useLocation();
-  const [selectedMode, setSelectedMode] = useState<string | null>(null);
-  const [isStarting, setIsStarting] = useState(false);
-  
   const { data: subjects } = useListSubjects();
-  const createSession = useCreateStudySession();
-  const createConversation = useCreateOpenaiConversation();
-  
+
   const subject = subjects?.find(s => s.id === subjectId);
-  
-  const handleStart = async () => {
-    if (!selectedMode || !subject) return;
-    
-    setIsStarting(true);
-    try {
-      // 1. Create study session record
-      const session = await createSession.mutateAsync({
-        data: {
-          subjectId: subject.id,
-          mode: selectedMode
-        }
-      });
-      
-      // 2. Create OpenAI conversation
-      const dateStr = new Date().toISOString().split('T')[0];
-      const conversation = await createConversation.mutateAsync({
-        data: {
-          title: `${selectedMode} - ${subject.name} - ${dateStr}`
-        }
-      });
-      
-      // 3. Navigate to chat with initial prompt in state
-      const modeConfig = MODES.find(m => m.id === selectedMode);
-      const initialPrompt = modeConfig?.promptTemplate.replace('[SUBJECT]', subject.name);
-      
-      // Pass the initial prompt and session ID via URL state/search params (simple encode)
-      setLocation(`/chat/${conversation.id}?prompt=${encodeURIComponent(initialPrompt || '')}&sessionId=${session.id}`);
-    } catch (error) {
-      console.error("Failed to start session:", error);
-      setIsStarting(false);
-    }
-  };
-  
-  if (!subject) {
-    return (
-      <div className="flex-1 p-10 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-primary animate-spin" />
-      </div>
-    );
+  const questionCount = getQuestionsForSubject(subjectId ?? "").length;
+
+  if (!subject) return null;
+
+  function launch(modePath: string) {
+    setLocation(`/${modePath}/${subjectId}`);
   }
-  
+
   return (
     <div className="flex-1 overflow-auto flex flex-col">
       <div className="border-b border-border bg-card p-6">
@@ -95,7 +49,7 @@ export function StudySelector() {
           <Link href="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard
           </Link>
-          
+
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 bg-secondary border border-border rounded flex items-center justify-center text-xl font-bold text-primary">
               {subject.id}
@@ -107,53 +61,54 @@ export function StudySelector() {
           </div>
         </div>
       </div>
-      
+
       <div className="flex-1 p-6 bg-background">
         <div className="max-w-4xl mx-auto py-8">
           <h2 className="text-xl font-bold uppercase tracking-wider mb-8 flex items-center gap-3">
-            <span className="w-2 h-6 bg-primary inline-block"></span>
-            Configure Study Parameters
+            <span className="w-2 h-6 bg-primary inline-block" />
+            Select Study Mode
           </h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-            {MODES.map((mode) => (
-              <button
-                key={mode.id}
-                onClick={() => setSelectedMode(mode.id)}
-                className={`text-left p-6 rounded border transition-all duration-200 relative overflow-hidden ${
-                  selectedMode === mode.id 
-                    ? "bg-secondary border-primary shadow-[0_0_0_1px_rgba(255,165,0,0.5)]" 
-                    : "bg-card border-border hover:border-primary/50"
-                }`}
-              >
-                {selectedMode === mode.id && (
-                  <div className="absolute top-0 right-0 w-16 h-16 bg-primary/10 rounded-bl-full" />
-                )}
-                
-                <div className={`w-10 h-10 rounded flex items-center justify-center mb-4 ${
-                  selectedMode === mode.id ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"
-                }`}>
-                  <mode.icon className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold mb-2">{mode.name}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{mode.description}</p>
-              </button>
-            ))}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            {MODES.map((mode) => {
+              const hasContent = questionCount > 0 || mode.id === "Notes";
+              return (
+                <button
+                  key={mode.id}
+                  onClick={() => launch(mode.path)}
+                  disabled={!hasContent}
+                  className={`text-left p-6 rounded border transition-all duration-200 relative overflow-hidden group
+                    ${hasContent
+                      ? "bg-card border-border hover:border-primary cursor-pointer"
+                      : "bg-card border-border opacity-40 cursor-not-allowed"
+                    }`}
+                >
+                  <div className="absolute top-0 left-0 w-1 h-full bg-primary transform scale-y-0 group-hover:scale-y-100 transition-transform origin-top" />
+                  <div className="w-10 h-10 rounded bg-secondary flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                    <mode.icon className="w-5 h-5 text-primary" />
+                  </div>
+                  <h3 className="text-lg font-bold mb-2">{mode.name}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{mode.description}</p>
+                  {mode.id !== "Notes" && questionCount > 0 && (
+                    <div className="mt-4 text-xs font-bold text-primary uppercase tracking-widest">
+                      {questionCount} questions
+                    </div>
+                  )}
+                  {!hasContent && (
+                    <div className="mt-4 text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                      Coming soon
+                    </div>
+                  )}
+                </button>
+              );
+            })}
           </div>
-          
-          <div className="flex justify-end pt-6 border-t border-border">
-            <button
-              onClick={handleStart}
-              disabled={!selectedMode || isStarting}
-              className="bg-primary text-primary-foreground px-8 py-3 rounded font-bold uppercase tracking-wide flex items-center gap-2 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {isStarting ? (
-                <><Loader2 className="w-5 h-5 animate-spin" /> Initiating...</>
-              ) : (
-                <><PlaneTakeoff className="w-5 h-5" /> Launch Session</>
-              )}
-            </button>
-          </div>
+
+          {questionCount === 0 && (
+            <div className="bg-secondary/30 border border-border rounded p-5 text-sm text-muted-foreground">
+              <span className="font-bold text-foreground">{subject.name}:</span> Questions are being prepared for this module. Revision notes are available now.
+            </div>
+          )}
         </div>
       </div>
     </div>
