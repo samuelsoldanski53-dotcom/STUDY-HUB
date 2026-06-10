@@ -1,6 +1,6 @@
-# [Project name]
+# Skymax Study
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An AI-powered ATPL study app for student pilots at Skymax Aviation Limited, Nairobi. Students can quiz themselves, generate flashcards, get revision notes, and solve problems — all driven by an AI tutor with deep aviation knowledge.
 
 ## Run & Operate
 
@@ -10,27 +10,46 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `OPENAI_API_KEY` — OpenAI API key for AI study features
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- API: Express 5 + OpenAI SDK (direct, using OPENAI_API_KEY)
+- Frontend: React + Vite + Tailwind CSS + shadcn/ui
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Routing: wouter
+- Markdown: react-markdown + remark-gfm
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — OpenAPI contract (source of truth)
+- `lib/db/src/schema/` — Drizzle DB schemas (conversations, messages, study_sessions)
+- `artifacts/api-server/src/routes/openai/` — AI chat routes (SSE streaming)
+- `artifacts/api-server/src/routes/study/` — subjects, sessions, progress routes
+- `artifacts/study-app/src/` — React frontend
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- AI tutor uses a full ATPL aviation system prompt embedded in the server route — the frontend just sends plain messages
+- Chat uses SSE (Server-Sent Events) streaming — responses appear word by word in real time
+- Conversations are persisted in PostgreSQL so chat history survives page refreshes
+- Study sessions track mode/subject/score for progress analytics
+- OpenAI API key used directly (not Replit AI Integrations proxy)
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Dashboard** — 8 ATPL subjects, recent sessions, progress stats
+- **Study modes** — Quiz (MCQ, one question at a time), Flashcard (flip cards), Notes (revision summaries), Solver (step-by-step solutions)
+- **AI Chat** — real-time streaming responses from an aviation-expert AI tutor
+- **Progress tracker** — scores by subject with charts and session history
+
+## Subjects
+
+AGK (Aircraft General Knowledge), ALW (Air Law), NAV (Navigation), MET (Meteorology), HP (Human Performance), OPC (Operational Procedures), POF (Principles of Flight), FPP (Flight Planning & Performance)
 
 ## User preferences
 
@@ -38,7 +57,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- The OpenAI integration libs copied from templates (`lib/integrations-openai-ai-server`, `lib/integrations-openai-ai-react`) are NOT used — they require the Replit AI proxy env vars. The API server uses the `openai` package directly with `OPENAI_API_KEY`.
+- Those libs are excluded from root `tsconfig.json` references to avoid typecheck errors.
+- The `sendOpenaiMessage` generated hook does NOT work for SSE — use raw `fetch` with `ReadableStream` on the client.
 
 ## Pointers
 
