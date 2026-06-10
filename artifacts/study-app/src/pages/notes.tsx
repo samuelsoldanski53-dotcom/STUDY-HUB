@@ -15,58 +15,73 @@ export function Notes() {
 
   if (!notes) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-10 text-center">
-        <BookOpen className="w-16 h-16 mx-auto mb-6 opacity-20" />
-        <h2 className="text-2xl font-bold mb-3">Notes Coming Soon</h2>
-        <p className="text-muted-foreground mb-6">Revision notes for {subject.name} are being prepared.</p>
-        <Link href={`/study/${subjectId}`} className="text-primary hover:underline flex items-center gap-2">
-          <ArrowLeft className="w-4 h-4" /> Back
+      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-background">
+        <div className="w-24 h-24 bg-secondary rounded-full flex items-center justify-center mb-6">
+          <BookOpen className="w-12 h-12 text-muted-foreground/50" />
+        </div>
+        <h2 className="text-2xl font-bold text-foreground mb-2">Notes Coming Soon</h2>
+        <p className="text-muted-foreground mb-8 max-w-md">Revision notes for {subject.name} are currently being prepared.</p>
+        <Link href={`/study/${subjectId}`} className="inline-flex items-center gap-2 bg-card border border-border px-6 py-3 rounded-xl font-medium hover:bg-secondary transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back to Module
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col">
-      <div className="border-b border-border bg-card p-6">
-        <Link href={`/study/${subjectId}`} className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-4 transition-colors">
-          <ArrowLeft className="w-4 h-4 mr-2" /> Back
-        </Link>
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 bg-secondary border border-border rounded flex items-center justify-center text-sm font-bold text-primary shrink-0">
-            {subject.id}
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">{notes.title}</h1>
-            <p className="text-muted-foreground mt-1">Exam-focused revision notes · Key facts and definitions</p>
+    <div className="flex-1 flex flex-col bg-background">
+      <div className="border-b border-border bg-card p-8 md:p-12">
+        <div className="max-w-4xl mx-auto">
+          <Link href={`/study/${subjectId}`} className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary mb-8 transition-colors">
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Module
+          </Link>
+          <div className="flex items-start gap-6">
+            <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-xl font-bold text-primary shrink-0">
+              {subject.id}
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold text-foreground mb-2">{notes.title}</h1>
+              <p className="text-lg text-muted-foreground">Exam-focused revision notes · Key facts and definitions</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto p-6 md:p-10">
-        <div className="max-w-3xl mx-auto space-y-8">
+      <div className="flex-1 overflow-auto p-6 md:p-12">
+        <div className="max-w-4xl mx-auto space-y-12">
           {notes.sections.map((section, si) => (
-            <div key={si} className="bg-card border border-border rounded overflow-hidden">
-              <div className="px-6 py-4 border-b border-border bg-secondary/30">
-                <h2 className="font-bold uppercase tracking-wider text-sm flex items-center gap-2">
-                  <span className="w-2 h-4 bg-primary inline-block rounded-sm" />
+            <div key={si} className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm">
+              <div className="px-8 py-6 border-b border-border bg-secondary/30">
+                <h2 className="text-xl font-bold text-primary flex items-center gap-3">
+                  <span className="w-2 h-6 bg-primary rounded-full inline-block" />
                   {section.heading}
                 </h2>
               </div>
-              <ul className="divide-y divide-border">
-                {section.points.map((point, pi) => (
-                  <li key={pi} className="px-6 py-3 flex gap-3 items-start hover:bg-secondary/20 transition-colors">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
-                    <span className="text-sm leading-relaxed text-foreground">{point}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="p-8">
+                <ul className="space-y-4">
+                  {section.points.map((point, pi) => (
+                    <li key={pi} className="flex gap-4 items-start">
+                      <div className="w-6 h-6 rounded-full bg-secondary flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-2 h-2 rounded-full bg-primary" />
+                      </div>
+                      <span className="text-base leading-relaxed text-foreground">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ))}
 
-          <div className="bg-primary/5 border border-primary/20 rounded p-6 text-sm text-muted-foreground">
-            <p className="font-bold text-primary mb-2 uppercase tracking-wider text-xs">Study Tip</p>
-            <p>After reading these notes, test yourself with the Quiz mode to check retention. Aim for 75%+ before your CAT examination.</p>
+          <div className="bg-primary/5 border border-primary/20 rounded-3xl p-8 flex gap-6">
+            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+              <BookOpen className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-bold text-primary text-lg mb-2">Study Tip</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                After reading these notes, test yourself with the Quiz mode to check retention. Aim for 75%+ before your examination.
+              </p>
+            </div>
           </div>
         </div>
       </div>

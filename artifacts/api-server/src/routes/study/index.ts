@@ -108,9 +108,7 @@ router.get("/progress", async (_req, res): Promise<void> => {
     .select({
       subjectId: studySessionsTable.subjectId,
       totalSessions: sql<number>`count(*)::int`,
-      averageScore: avg(
-        sql<number>`CASE WHEN ${studySessionsTable.totalQuestions} > 0 THEN (${studySessionsTable.score}::float / ${studySessionsTable.totalQuestions}::float) * 100 ELSE NULL END`
-      ),
+      averageScore: avg(studySessionsTable.score),
       bestScore: max(studySessionsTable.score),
     })
     .from(studySessionsTable)

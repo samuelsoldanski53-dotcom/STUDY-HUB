@@ -1,6 +1,6 @@
 import { useParams, useLocation } from "wouter";
 import { useListSubjects } from "@workspace/api-client-react";
-import { ArrowLeft, Edit3, Layers, BookOpen, PlaneTakeoff } from "lucide-react";
+import { ArrowLeft, Edit3, Layers, BookOpen } from "lucide-react";
 import { Link } from "wouter";
 import { getQuestionsForSubject } from "@/data/questions";
 
@@ -10,21 +10,21 @@ const MODES = [
     path: "quiz",
     icon: Edit3,
     name: "Interactive Quiz",
-    description: "Answer MCQ questions one at a time. Instant feedback — correct answer revealed after each pick.",
+    description: "Answer MCQ questions one at a time. Instant feedback on every choice.",
   },
   {
     id: "Flashcard",
     path: "flashcard",
     icon: Layers,
     name: "Flashcard Drill",
-    description: "Flip cards to reveal the answer. Self-mark to track what you know and what needs more work.",
+    description: "Flip cards to reveal answers and self-mark your knowledge retention.",
   },
   {
     id: "Notes",
     path: "notes",
     icon: BookOpen,
     name: "Revision Notes",
-    description: "Concise exam-focused summaries. Key facts, definitions, and rules — no noise.",
+    description: "Concise exam-focused summaries with key facts and definitions.",
   },
 ];
 
@@ -43,33 +43,30 @@ export function StudySelector() {
   }
 
   return (
-    <div className="flex-1 overflow-auto flex flex-col">
-      <div className="border-b border-border bg-card p-6">
-        <div className="max-w-4xl mx-auto">
-          <Link href="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-6 transition-colors">
+    <div className="flex-1 overflow-auto flex flex-col bg-background">
+      <div className="bg-card border-b border-border p-8 md:p-12">
+        <div className="max-w-5xl mx-auto">
+          <Link href="/" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard
           </Link>
 
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-secondary border border-border rounded flex items-center justify-center text-xl font-bold text-primary">
+          <div className="flex items-center gap-6">
+            <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center text-2xl font-bold text-primary shrink-0">
               {subject.id}
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">{subject.name}</h1>
-              <p className="text-muted-foreground mt-1">{subject.description}</p>
+              <h1 className="text-4xl font-bold text-foreground mb-2">{subject.name}</h1>
+              <p className="text-lg text-muted-foreground">{subject.description}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 p-6 bg-background">
-        <div className="max-w-4xl mx-auto py-8">
-          <h2 className="text-xl font-bold uppercase tracking-wider mb-8 flex items-center gap-3">
-            <span className="w-2 h-6 bg-primary inline-block" />
-            Select Study Mode
-          </h2>
+      <div className="flex-1 p-8 md:p-12">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold text-foreground mb-8">Select Study Mode</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {MODES.map((mode) => {
               const hasContent = questionCount > 0 || mode.id === "Notes";
               return (
@@ -77,36 +74,43 @@ export function StudySelector() {
                   key={mode.id}
                   onClick={() => launch(mode.path)}
                   disabled={!hasContent}
-                  className={`text-left p-6 rounded border transition-all duration-200 relative overflow-hidden group
+                  className={`text-left p-8 rounded-2xl border transition-all duration-300 flex flex-col h-full
                     ${hasContent
-                      ? "bg-card border-border hover:border-primary cursor-pointer"
-                      : "bg-card border-border opacity-40 cursor-not-allowed"
+                      ? "bg-card border-border shadow-sm hover:shadow-md hover:-translate-y-1 hover:border-primary hover:bg-primary/[0.02] cursor-pointer"
+                      : "bg-secondary/50 border-transparent opacity-60 cursor-not-allowed"
                     }`}
                 >
-                  <div className="absolute top-0 left-0 w-1 h-full bg-primary transform scale-y-0 group-hover:scale-y-100 transition-transform origin-top" />
-                  <div className="w-10 h-10 rounded bg-secondary flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                    <mode.icon className="w-5 h-5 text-primary" />
+                  <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-6 transition-colors ${
+                    hasContent ? "bg-primary/10 text-primary" : "bg-card text-muted-foreground"
+                  }`}>
+                    <mode.icon className="w-7 h-7" />
                   </div>
-                  <h3 className="text-lg font-bold mb-2">{mode.name}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{mode.description}</p>
-                  {mode.id !== "Notes" && questionCount > 0 && (
-                    <div className="mt-4 text-xs font-bold text-primary uppercase tracking-widest">
-                      {questionCount} questions
-                    </div>
-                  )}
-                  {!hasContent && (
-                    <div className="mt-4 text-xs font-bold text-muted-foreground uppercase tracking-widest">
-                      Coming soon
-                    </div>
-                  )}
+                  <h3 className="text-xl font-bold text-foreground mb-3">{mode.name}</h3>
+                  <p className="text-muted-foreground flex-1 mb-6 leading-relaxed">{mode.description}</p>
+                  
+                  <div className="mt-auto">
+                    {mode.id !== "Notes" && questionCount > 0 && (
+                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary text-sm font-medium text-foreground">
+                        {questionCount} questions
+                      </span>
+                    )}
+                    {!hasContent && (
+                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary text-sm font-medium text-muted-foreground">
+                        Coming soon
+                      </span>
+                    )}
+                  </div>
                 </button>
               );
             })}
           </div>
 
           {questionCount === 0 && (
-            <div className="bg-secondary/30 border border-border rounded p-5 text-sm text-muted-foreground">
-              <span className="font-bold text-foreground">{subject.name}:</span> Questions are being prepared for this module. Revision notes are available now.
+            <div className="mt-10 bg-secondary/50 rounded-2xl p-6 flex items-center gap-4 text-muted-foreground">
+              <div className="w-10 h-10 rounded-full bg-background flex items-center justify-center shrink-0 shadow-sm">
+                <BookOpen className="w-5 h-5 text-primary" />
+              </div>
+              <p>Questions for <span className="font-semibold text-foreground">{subject.name}</span> are being prepared. Revision notes are available now.</p>
             </div>
           )}
         </div>

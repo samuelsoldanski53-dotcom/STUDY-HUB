@@ -1,0 +1,168 @@
+🎨 Overall Style: “Calm Study OS”
+
+Think:
+
+white space
+soft borders
+no clutter
+one main action per screen
+smooth transitions
+
+Color vibe:
+
+Background: pure white / off-white (#F9FAFB)
+Primary: soft blue or deep indigo
+Accent: light green (for success) + red (for wrong answers)
+Text: dark gray (not pure black)
+
+Font:
+
+clean sans-serif like Inter / SF Pro style
+🏠 1. Home Screen (Dashboard)
+Layout:
+
+Top → Bottom:
+
+👋 Header
+“Good evening, Samuel”
+small motivational line: “Ready to level up your studies?”
+📁 Main Actions (BIG 3 buttons only)
+
+Centered cards:
+
+📄 Upload / Select Material
+→ “PDF → Quiz / Notes”
+🧠 Flashcards
+→ “Revise smartly”
+➗ Solve Problem
+→ “Math & Science helper”
+
+Each button:
+
+rounded corners
+soft shadow
+lots of spacing
+📊 Continue Learning (small section)
+“Resume: Biology Chapter 3”
+“Quiz Score: 72%”
+📄 2. PDF Processing Screen
+
+Very clean split:
+
+Left side (or top on mobile):
+PDF preview (scrollable)
+Right side:
+
+Two big toggles:
+
+🧠 Generate Quiz
+📚 Generate Notes
+
+Below:
+
+difficulty slider (Easy / Medium / Hard)
+“Start”
+
+No extra clutter.
+
+🧠 3. Quiz Screen (VERY IMPORTANT)
+
+One question at a time (clean focus mode)
+
+Layout:
+Question number (small)
+Big question text (center)
+Options:
+A
+B
+C
+D
+
+Each option:
+
+large tap area
+changes color when selected
+Bottom:
+“Submit Answer” button (primary color)
+
+After submit:
+
+green = correct
+red = wrong
+explanation appears under it (collapsed → expandable)
+🃏 4. Flashcards Screen
+
+Very minimal:
+
+Card center screen:
+Front side: question
+
+Tap → flips:
+
+Back side: answer
+
+Buttons:
+
+“Got it 👍”
+“Repeat 🔁”
+
+Progress bar at top:
+
+“12 / 50 cards reviewed”
+➗ 5. Solver Screen
+
+Super clean chat-style layout:
+
+Input box:
+“Enter math or science problem…”
+Output:
+step-by-step solution blocks
+each step separated like cards
+
+Example style:
+
+Step 1
+Step 2
+Final Answer (highlighted)
+
+No distractions.
+
+📊 6. Progress Screen
+
+Simple stats only:
+
+Accuracy: 78%
+Weak topics:
+Algebra
+Photosynthesis
+Study streak: 🔥 5 days
+
+Bar charts (minimal, thin bars only)
+
+⚡ Navigation Bar (Bottom)
+
+Only 4 icons:
+
+Home 🏠
+Study 📚
+Flashcards 🃏
+Profile 👤
+
+No labels if you want ultra-minimal look.
+
+🧠 Key Design Philosophy
+
+This app should feel like:
+
+“Open → Study immediately → Close”
+
+NOT:
+
+social app
+dashboard clutter
+complicated menus
+🔥 Extra premium touch ideas
+subtle animations (fade in questions)
+haptic feedback on correct answers
+dark mode (pure black + soft blue highlights)
+“focus mode” (removes everything except question)
